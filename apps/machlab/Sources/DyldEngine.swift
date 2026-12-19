@@ -93,10 +93,10 @@ enum DyldEngine {
             if cmdSize < MemoryLayout<load_command>.size || offset + cmdSize > limit { break }
 
             let cmdPtr = basePointer.advanced(by: offset)
-            let cmd = lc.cmd
+            let cmd: UInt32 = lc.cmd
 
             switch cmd {
-            case LC_SEGMENT_64:
+            case UInt32(truncatingIfNeeded: LC_SEGMENT_64):
                 if cmdSize >= MemoryLayout<segment_command_64>.size {
                     let seg = cmdPtr.loadUnaligned(as: segment_command_64.self)
                     let segName = withUnsafeBytes(of: seg.segname) { buf -> String in
@@ -114,7 +114,7 @@ enum DyldEngine {
                         prot: prot
                     ))
                 }
-            case LC_LOAD_DYLIB, LC_LOAD_WEAK_DYLIB, LC_REEXPORT_DYLIB, LC_ID_DYLIB:
+            case UInt32(truncatingIfNeeded: LC_LOAD_DYLIB), UInt32(truncatingIfNeeded: LC_LOAD_WEAK_DYLIB), UInt32(truncatingIfNeeded: LC_REEXPORT_DYLIB), UInt32(truncatingIfNeeded: LC_ID_DYLIB):
                 if cmdSize >= MemoryLayout<dylib_command>.size {
                     let dylib = cmdPtr.loadUnaligned(as: dylib_command.self)
                     let strOff = Int(dylib.dylib.name.offset)
@@ -123,11 +123,11 @@ enum DyldEngine {
                         let bytes = UnsafeRawBufferPointer(start: cmdPtr.advanced(by: strOff), count: strLen)
                         let trimmed = bytes.prefix { $0 != 0 }
                         let path = String(decoding: trimmed, as: UTF8.self)
-                        let tag = cmd == LC_ID_DYLIB ? "[ID] " : (cmd == LC_LOAD_WEAK_DYLIB ? "[WEAK] " : "")
+                        let tag = cmd == UInt32(truncatingIfNeeded: LC_ID_DYLIB) ? "[ID] " : (cmd == UInt32(truncatingIfNeeded: LC_LOAD_WEAK_DYLIB) ? "[WEAK] " : "")
                         dylibs.append(tag + path)
                     }
                 }
-            case LC_UUID:
+            case UInt32(truncatingIfNeeded: LC_UUID):
                 if cmdSize >= MemoryLayout<uuid_command>.size {
                     let u = cmdPtr.loadUnaligned(as: uuid_command.self)
                     uuidStr = UUID(uuid: u.uuid).uuidString
@@ -182,20 +182,21 @@ enum DyldEngine {
 
     private static func commandName(_ cmd: UInt32) -> String {
         switch cmd {
-        case LC_SYMTAB: return "LC_SYMTAB"
-        case LC_DYSYMTAB: return "LC_DYSYMTAB"
-        case LC_LOAD_DYLINKER: return "LC_LOAD_DYLINKER"
-        case LC_CODE_SIGNATURE: return "LC_CODE_SIGNATURE"
-        case LC_FUNCTION_STARTS: return "LC_FUNCTION_STARTS"
-        case LC_DATA_IN_CODE: return "LC_DATA_IN_CODE"
-        case LC_MAIN: return "LC_MAIN"
-        case LC_BUILD_VERSION: return "LC_BUILD_VERSION"
-        case LC_SOURCE_VERSION: return "LC_SOURCE_VERSION"
-        case LC_DYLD_EXPORTS_TRIE: return "LC_DYLD_EXPORTS_TRIE"
-        case LC_DYLD_CHAINED_FIXUPS: return "LC_DYLD_CHAINED_FIXUPS"
-        case LC_RPATH: return "LC_RPATH"
-        case LC_ENCRYPTION_INFO_64: return "LC_ENCRYPTION_INFO_64"
+        case UInt32(truncatingIfNeeded: LC_SYMTAB): return "UInt32(truncatingIfNeeded: LC_SYMTAB)"
+        case UInt32(truncatingIfNeeded: LC_DYSYMTAB): return "UInt32(truncatingIfNeeded: LC_DYSYMTAB)"
+        case UInt32(truncatingIfNeeded: LC_LOAD_DYLINKER): return "UInt32(truncatingIfNeeded: LC_LOAD_DYLINKER)"
+        case UInt32(truncatingIfNeeded: LC_CODE_SIGNATURE): return "UInt32(truncatingIfNeeded: LC_CODE_SIGNATURE)"
+        case UInt32(truncatingIfNeeded: LC_FUNCTION_STARTS): return "UInt32(truncatingIfNeeded: LC_FUNCTION_STARTS)"
+        case UInt32(truncatingIfNeeded: LC_DATA_IN_CODE): return "UInt32(truncatingIfNeeded: LC_DATA_IN_CODE)"
+        case UInt32(truncatingIfNeeded: LC_MAIN): return "UInt32(truncatingIfNeeded: LC_MAIN)"
+        case UInt32(truncatingIfNeeded: LC_BUILD_VERSION): return "UInt32(truncatingIfNeeded: LC_BUILD_VERSION)"
+        case UInt32(truncatingIfNeeded: LC_SOURCE_VERSION): return "UInt32(truncatingIfNeeded: LC_SOURCE_VERSION)"
+        case UInt32(truncatingIfNeeded: LC_DYLD_EXPORTS_TRIE): return "UInt32(truncatingIfNeeded: LC_DYLD_EXPORTS_TRIE)"
+        case UInt32(truncatingIfNeeded: LC_DYLD_CHAINED_FIXUPS): return "UInt32(truncatingIfNeeded: LC_DYLD_CHAINED_FIXUPS)"
+        case UInt32(truncatingIfNeeded: LC_RPATH): return "UInt32(truncatingIfNeeded: LC_RPATH)"
+        case UInt32(truncatingIfNeeded: LC_ENCRYPTION_INFO_64): return "UInt32(truncatingIfNeeded: LC_ENCRYPTION_INFO_64)"
         default: return String(format: "LC_0x%X", cmd)
         }
     }
 }
+
