@@ -1,4 +1,4 @@
-name: Build all iOS IPAs
+name: Build all iOS IPAs (v2.0.0)
 
 on:
   push:
@@ -21,6 +21,18 @@ jobs:
           - { dir: metalforge, project: MetalForge, scheme: MetalForge, product: MetalForge, ipa: MetalForge.ipa }
           - { dir: metalforge-studio, project: MetalForge, scheme: MetalForge, product: MetalForge, ipa: MetalForgeStudio.ipa }
           - { dir: riscvbench, project: RiscVBench, scheme: RiscVBench, product: RiscVBench, ipa: RiscVBench.ipa }
+          - { dir: circuitbench, project: CircuitBench, scheme: CircuitBench, product: CircuitBench, ipa: CircuitBench.ipa }
+          - { dir: orbitlab, project: OrbitLab, scheme: OrbitLab, product: OrbitLab, ipa: OrbitLab.ipa }
+          - { dir: pocketsynth, project: PocketSynth, scheme: PocketSynth, product: PocketSynth, ipa: PocketSynth.ipa }
+          - { dir: raytrace2d, project: RayTrace2D, scheme: RayTrace2D, product: RayTrace2D, ipa: RayTrace2D.ipa }
+          - { dir: pathbench, project: PathBench, scheme: PathBench, product: PathBench, ipa: PathBench.ipa }
+          - { dir: pockettracker, project: PocketTracker, scheme: PocketTracker, product: PocketTracker, ipa: PocketTracker.ipa }
+          - { dir: fluidflow, project: FluidFlow, scheme: FluidFlow, product: FluidFlow, ipa: FluidFlow.ipa }
+          - { dir: hexasynth, project: HexaSynth, scheme: HexaSynth, product: HexaSynth, ipa: HexaSynth.ipa }
+          - { dir: fluidlab, project: FluidLab, scheme: FluidLab, product: FluidLab, ipa: FluidLab.ipa }
+          - { dir: morpholab, project: MorphoLab, scheme: MorphoLab, product: MorphoLab, ipa: MorphoLab.ipa }
+          - { dir: pixeltracker, project: PixelTracker, scheme: PixelTracker, product: PixelTracker, ipa: PixelTracker.ipa }
+          - { dir: raycast3d, project: RayCast3D, scheme: RayCast3D, product: RayCast3D, ipa: RayCast3D.ipa }
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
@@ -62,8 +74,8 @@ jobs:
         run: |
           ls -la ipas
           test -n "$(ls ipas/*.ipa 2>/dev/null)"
-          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload v1.0.0 ipas/*.ipa --clobber --repo "$GITHUB_REPOSITORY"
+          if gh release view v2.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v2.0.0 ipas/*.ipa --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create v1.0.0 ipas/*.ipa --title "Office iOS Suite v1.0.0" --notes "Unsigned arm64 IPAs for sideloading: MachLab, WaveForge, SignalForge, MetalForge, MetalForgeStudio, RiscVBench." --repo "$GITHUB_REPOSITORY"
+            gh release create v2.0.0 ipas/*.ipa --title "Office iOS Suite v2.0.0" --notes "Unsigned arm64 IPAs for sideloading, 18 apps: MachLab, WaveForge, SignalForge, MetalForge, MetalForgeStudio, RiscVBench, CircuitBench, OrbitLab, PocketSynth, RayTrace2D, PathBench, PocketTracker, FluidFlow, HexaSynth, FluidLab, MorphoLab, PixelTracker, RayCast3D." --repo "$GITHUB_REPOSITORY"
           fi
