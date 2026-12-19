@@ -23,7 +23,8 @@ final class VibrationEngine: ObservableObject {
         motion.startAccelerometerUpdates(to: .main) { [weak self] data, _ in
             guard let self, let a = data?.acceleration else { return }
             self.axes = (a.x, a.y, a.z)
-            let mag = Float(sqrt(a.x * a.x + a.y * a.y + a.z * a.z) - 1.0)
+            let sumSq: Double = a.x * a.x + a.y * a.y + a.z * a.z
+            let mag = Float(sqrt(sumSq) - 1.0)
             self.history.append(mag)
             if self.history.count > 128 { self.history.removeFirst() }
             self.peakG = max(self.peakG * 0.98, abs(mag))

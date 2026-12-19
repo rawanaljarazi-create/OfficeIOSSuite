@@ -11,6 +11,7 @@ targets:
       - Sources
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.bot5.waveforge
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "WaveForge analyzes live audio locally using Accelerate vDSP. No audio ever leaves your device."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

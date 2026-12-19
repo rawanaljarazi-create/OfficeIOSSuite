@@ -11,6 +11,7 @@ targets:
       - path: Sources
     settings:
       base:
+        GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.local.signalforge.app
         INFOPLIST_KEY_CFBundleDisplayName: SignalForge
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

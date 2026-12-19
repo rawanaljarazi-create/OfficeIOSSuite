@@ -93,7 +93,7 @@ enum DyldEngine {
             if cmdSize < MemoryLayout<load_command>.size || offset + cmdSize > limit { break }
 
             let cmdPtr = basePointer.advanced(by: offset)
-            let cmd = Int32(bitPattern: lc.cmd)
+            let cmd = lc.cmd
 
             switch cmd {
             case LC_SEGMENT_64:
@@ -181,7 +181,7 @@ enum DyldEngine {
     }
 
     private static func commandName(_ cmd: UInt32) -> String {
-        switch Int32(bitPattern: cmd) {
+        switch cmd {
         case LC_SYMTAB: return "LC_SYMTAB"
         case LC_DYSYMTAB: return "LC_DYSYMTAB"
         case LC_LOAD_DYLINKER: return "LC_LOAD_DYLINKER"
