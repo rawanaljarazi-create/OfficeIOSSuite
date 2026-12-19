@@ -1,0 +1,19 @@
+name: WaveForge
+options:
+  bundleIdPrefix: com.bot5.waveforge
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  WaveForge:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bot5.waveforge
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "WaveForge analyzes live audio locally using Accelerate vDSP. No audio ever leaves your device."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.9"
+        CODE_SIGNING_ALLOWED: NO

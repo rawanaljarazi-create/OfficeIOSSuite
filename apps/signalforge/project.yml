@@ -1,0 +1,21 @@
+name: SignalForge
+options:
+  bundleIdPrefix: com.local.signalforge
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  SignalForge:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.signalforge.app
+        INFOPLIST_KEY_CFBundleDisplayName: SignalForge
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "SignalForge analyzes live audio locally for FFT spectrum, waterfall, and acoustic FSK decoding. No audio ever leaves your device."
+        INFOPLIST_KEY_NSMotionUsageDescription: "SignalForge reads accelerometer data locally to measure vibration and mechanical resonance."
+        SWIFT_VERSION: "5.9"
+        CODE_SIGNING_ALLOWED: "NO"
