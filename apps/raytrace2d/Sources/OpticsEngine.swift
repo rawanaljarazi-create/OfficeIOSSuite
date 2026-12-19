@@ -38,18 +38,24 @@ struct OpticsSolver {
     static func prismVertices(for item: OpticalItem, in size: CGSize) -> [CGPoint] {
         let c = CGPoint(x: item.position.x * size.width, y: item.position.y * size.height)
         let r = item.size * min(size.width, size.height)
-        return (0..<3).map { k in
-            let a = item.angle + Double(k) * (2.0 * .pi / 3.0) - .pi / 2.0
-            return CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
+        var pts: [CGPoint] = []
+        for k in 0..<3 {
+            let a: Double = item.angle + Double(k) * (2.0 * Double.pi / 3.0) - Double.pi / 2.0
+            let px: Double = Double(c.x) + cos(a) * r
+            let py: Double = Double(c.y) + sin(a) * r
+            pts.append(CGPoint(x: px, y: py))
         }
+        return pts
     }
 
     static func segmentEndpoints(for item: OpticalItem, in size: CGSize) -> (CGPoint, CGPoint) {
         let c = CGPoint(x: item.position.x * size.width, y: item.position.y * size.height)
         let half = item.size * min(size.width, size.height) * 0.5
-        let dx = cos(item.angle) * half
-        let dy = sin(item.angle) * half
-        return (CGPoint(x: c.x - dx, y: c.y - dy), CGPoint(x: c.x + dx, y: c.y + dy))
+        let dx: Double = cos(item.angle) * half
+        let dy: Double = sin(item.angle) * half
+        let p1 = CGPoint(x: Double(c.x) - dx, y: Double(c.y) - dy)
+        let p2 = CGPoint(x: Double(c.x) + dx, y: Double(c.y) + dy)
+        return (p1, p2)
     }
 
     private struct Hit {
@@ -75,19 +81,20 @@ struct OpticsSolver {
         let dot = v2x * v3x + v2y * v3y
         if abs(dot) < 1e-8 { return nil }
 
-        let t1 = (v2x * v1y - v2y * v1x) / dot
-        let t2 = (v1x * v3x + v1y * v3y) / dot
+        let t1: Double = Double(v2x * v1y - v2y * v1x) / Double(dot)
+        let t2: Double = Double(v1x * v3x + v1y * v3y) / Double(dot)
         guard t1 > 0.5, t2 >= 0.0, t2 <= 1.0 else { return nil }
 
-        let len = hypot(v2x, v2y)
+        let len: Double = hypot(Double(v2x), Double(v2y))
         guard len > 1e-6 else { return nil }
-        var nx = -v2y / len
-        var ny = v2x / len
-        if nx * dir.dx + ny * dir.dy > 0 {
+        var nx: Double = -Double(v2y) / len
+        var ny: Double = Double(v2x) / len
+        if nx * Double(dir.dx) + ny * Double(dir.dy) > 0 {
             nx = -nx
             ny = -ny
         }
-        return (t1, CGPoint(x: origin.x + dir.dx * t1, y: origin.y + dir.dy * t1), CGVector(dx: nx, dy: ny))
+        let hp = CGPoint(x: Double(origin.x) + Double(dir.dx) * t1, y: Double(origin.y) + Double(dir.dy) * t1)
+        return (t1, hp, CGVector(dx: nx, dy: ny))
     }
 
     private static func pointInTriangle(_ p: CGPoint, _ a: CGPoint, _ b: CGPoint, _ c: CGPoint) -> Bool {

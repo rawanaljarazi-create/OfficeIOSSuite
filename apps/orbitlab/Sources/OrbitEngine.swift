@@ -50,7 +50,7 @@ extension Double {
     }
 }
 
-// MARK: - Body
+// MARK: - OrbitBody
 
 struct BodyColor: Equatable {
     var r: Double
@@ -69,7 +69,7 @@ struct BodyColor: Equatable {
     }
 }
 
-struct Body: Identifiable {
+struct OrbitBody: Identifiable {
     let id: UUID
     var name: String
     var position: Vec2
@@ -162,7 +162,7 @@ final class OrbitEngine: ObservableObject {
     @Published var preset: OrbitPreset = .solarSystem
 
     // Telemetry
-    @Published private(set) var bodies: [Body] = []
+    @Published private(set) var bodies: [OrbitBody] = []
     @Published private(set) var flashes: [FlashRing] = []
     @Published private(set) var simTime: Double = 0
     @Published private(set) var kinetic: Double = 0
@@ -208,7 +208,7 @@ final class OrbitEngine: ObservableObject {
 
     // MARK: Integration - Velocity Verlet
 
-    func computeAccelerations(_ b: inout [Body]) {
+    func computeAccelerations(_ b: inout [OrbitBody]) {
         for i in b.indices { b[i].acceleration = .zero }
         guard b.count > 1 else { return }
         let eps2 = softening * softening
@@ -381,7 +381,7 @@ final class OrbitEngine: ObservableObject {
     func addBody(at p: Vec2, velocity: Vec2, preset mp: MassPreset) -> UUID {
         let unit = viewSpan / 420.0
         let radius = (1.6 + 1.5 * log(1 + mp.mass) + (mp == .star ? 3 : 0)) * unit
-        let b = Body(name: mp.rawValue, position: p, velocity: velocity, mass: mp.mass, radius: radius, color: mp.color, isStar: mp == .star)
+        let b = OrbitBody(name: mp.rawValue, position: p, velocity: velocity, mass: mp.mass, radius: radius, color: mp.color, isStar: mp == .star)
         bodies.append(b)
         computeAccelerations(&bodies)
         computeTelemetry()
@@ -416,7 +416,7 @@ final class OrbitEngine: ObservableObject {
     /// Integrates a lightweight copy forward to draw the predicted path of a new body.
     func predictTrajectory(from p: Vec2, velocity: Vec2, mass: Double, steps: Int = 80) -> [CGPoint] {
         var sim = bodies
-        let probe = Body(name: "probe", position: p, velocity: velocity, mass: mass, radius: 1, color: .white)
+        let probe = OrbitBody(name: "probe", position: p, velocity: velocity, mass: mass, radius: 1, color: .white)
         sim.append(probe)
         let probeIndex = sim.count - 1
         // Prediction ignores collisions; step chosen so the arc spans a useful time.
@@ -459,10 +459,10 @@ final class OrbitEngine: ObservableObject {
         case .solarSystem:
             viewSpan = 420
             let sunMass = 1000.0
-            bodies.append(Body(name: "Sun", position: .zero, velocity: .zero, mass: sunMass, radius: 14, color: .sun, isStar: true, isLocked: true))
-            func planet(_ name: String, _ dist: Double, _ mass: Double, _ radius: Double, _ c: BodyColor) -> Body {
+            bodies.append(OrbitBody(name: "Sun", position: .zero, velocity: .zero, mass: sunMass, radius: 14, color: .sun, isStar: true, isLocked: true))
+            func planet(_ name: String, _ dist: Double, _ mass: Double, _ radius: Double, _ c: BodyColor) -> OrbitBody {
                 let v = (G * sunMass / dist).squareRoot()
-                return Body(name: name, position: Vec2(x: dist, y: 0), velocity: Vec2(x: 0, y: v), mass: mass, radius: radius, color: c)
+                return OrbitBody(name: name, position: Vec2(x: dist, y: 0), velocity: Vec2(x: 0, y: v), mass: mass, radius: radius, color: c)
             }
             bodies.append(planet("Mercury", 50, 0.06, 2.2, BodyColor(r: 0.70, g: 0.66, b: 0.62)))
             bodies.append(planet("Venus", 85, 0.8, 3.6, BodyColor(r: 0.92, g: 0.78, b: 0.50)))
@@ -470,7 +470,7 @@ final class OrbitEngine: ObservableObject {
             bodies.append(earth)
             let moonDist = 9.0
             let moonV = (G * earth.mass / moonDist).squareRoot()
-            bodies.append(Body(name: "Moon", position: Vec2(x: earth.position.x + moonDist, y: 0),
+            bodies.append(OrbitBody(name: "Moon", position: Vec2(x: earth.position.x + moonDist, y: 0),
                                velocity: Vec2(x: 0, y: earth.velocity.y + moonV), mass: 0.012, radius: 1.6,
                                color: BodyColor(r: 0.80, g: 0.80, b: 0.82)))
             var mars = planet("Mars", 175, 0.11, 3.0, BodyColor(r: 0.90, g: 0.42, b: 0.28))
@@ -484,9 +484,9 @@ final class OrbitEngine: ObservableObject {
             let x1 = 0.97000436, y1 = -0.24308753
             let vx3 = -0.93240737, vy3 = -0.86473146
             let c = [BodyColor(r: 0.40, g: 0.80, b: 1.0), BodyColor(r: 1.0, g: 0.55, b: 0.75), BodyColor(r: 1.0, g: 0.85, b: 0.40)]
-            bodies.append(Body(name: "A", position: Vec2(x: x1, y: y1), velocity: Vec2(x: -vx3 / 2, y: -vy3 / 2), mass: 1, radius: 0.045, color: c[0], isStar: true))
-            bodies.append(Body(name: "B", position: Vec2(x: -x1, y: -y1), velocity: Vec2(x: -vx3 / 2, y: -vy3 / 2), mass: 1, radius: 0.045, color: c[1], isStar: true))
-            bodies.append(Body(name: "C", position: .zero, velocity: Vec2(x: vx3, y: vy3), mass: 1, radius: 0.045, color: c[2], isStar: true))
+            bodies.append(OrbitBody(name: "A", position: Vec2(x: x1, y: y1), velocity: Vec2(x: -vx3 / 2, y: -vy3 / 2), mass: 1, radius: 0.045, color: c[0], isStar: true))
+            bodies.append(OrbitBody(name: "B", position: Vec2(x: -x1, y: -y1), velocity: Vec2(x: -vx3 / 2, y: -vy3 / 2), mass: 1, radius: 0.045, color: c[1], isStar: true))
+            bodies.append(OrbitBody(name: "C", position: .zero, velocity: Vec2(x: vx3, y: vy3), mass: 1, radius: 0.045, color: c[2], isStar: true))
             mergersEnabled = false
 
         case .binaryStar:
@@ -495,8 +495,8 @@ final class OrbitEngine: ObservableObject {
             let sep = 60.0
             // Each star orbits the barycenter at radius sep/2: v = sqrt(G m / (2 sep))
             let v = (G * m / (2 * sep)).squareRoot()
-            bodies.append(Body(name: "Star A", position: Vec2(x: -sep / 2, y: 0), velocity: Vec2(x: 0, y: -v), mass: m, radius: 11, color: BodyColor(r: 1.0, g: 0.75, b: 0.35), isStar: true))
-            bodies.append(Body(name: "Star B", position: Vec2(x: sep / 2, y: 0), velocity: Vec2(x: 0, y: v), mass: m, radius: 11, color: BodyColor(r: 0.55, g: 0.75, b: 1.0), isStar: true))
+            bodies.append(OrbitBody(name: "Star A", position: Vec2(x: -sep / 2, y: 0), velocity: Vec2(x: 0, y: -v), mass: m, radius: 11, color: BodyColor(r: 1.0, g: 0.75, b: 0.35), isStar: true))
+            bodies.append(OrbitBody(name: "Star B", position: Vec2(x: sep / 2, y: 0), velocity: Vec2(x: 0, y: v), mass: m, radius: 11, color: BodyColor(r: 0.55, g: 0.75, b: 1.0), isStar: true))
             let total = 2 * m
             let cols = [BodyColor(r: 0.45, g: 0.90, b: 0.70), BodyColor(r: 0.85, g: 0.60, b: 0.95), BodyColor(r: 0.95, g: 0.55, b: 0.45)]
             for (k, d) in [150.0, 210.0, 270.0].enumerated() {
@@ -504,25 +504,25 @@ final class OrbitEngine: ObservableObject {
                 let angle = Double(k) * 2.1
                 let pos = Vec2(x: cos(angle) * d, y: sin(angle) * d)
                 let vel = Vec2(x: -sin(angle) * vp, y: cos(angle) * vp)
-                bodies.append(Body(name: "P\(k + 1)", position: pos, velocity: vel, mass: 0.5, radius: 3.2, color: cols[k]))
+                bodies.append(OrbitBody(name: "P\(k + 1)", position: pos, velocity: vel, mass: 0.5, radius: 3.2, color: cols[k]))
             }
             mergersEnabled = false
 
         case .slingshot:
             viewSpan = 600
-            bodies.append(Body(name: "Star", position: .zero, velocity: .zero, mass: 1000, radius: 14, color: .sun, isStar: true, isLocked: true))
+            bodies.append(OrbitBody(name: "Star", position: .zero, velocity: .zero, mass: 1000, radius: 14, color: .sun, isStar: true, isLocked: true))
             let d = 150.0
             let vp = (G * 1000 / d).squareRoot()
             // Planet moving counter-clockwise, currently at the bottom.
-            bodies.append(Body(name: "Planet", position: Vec2(x: 0, y: -d), velocity: Vec2(x: vp, y: 0), mass: 300, radius: 9, color: BodyColor(r: 0.85, g: 0.62, b: 0.38)))
+            bodies.append(OrbitBody(name: "Planet", position: Vec2(x: 0, y: -d), velocity: Vec2(x: vp, y: 0), mass: 300, radius: 9, color: BodyColor(r: 0.85, g: 0.62, b: 0.38)))
             // Probe rising from below to pass behind the planet and gain speed.
-            bodies.append(Body(name: "Probe", position: Vec2(x: 60, y: -300), velocity: Vec2(x: 0, y: 5), mass: 0.001, radius: 2.2, color: BodyColor(r: 0.55, g: 1.0, b: 0.95)))
+            bodies.append(OrbitBody(name: "Probe", position: Vec2(x: 60, y: -300), velocity: Vec2(x: 0, y: 5), mass: 0.001, radius: 2.2, color: BodyColor(r: 0.55, g: 1.0, b: 0.95)))
             mergersEnabled = false
 
         case .ringAccretion:
             viewSpan = 460
             let starMass = 1000.0
-            bodies.append(Body(name: "Star", position: .zero, velocity: .zero, mass: starMass, radius: 13, color: .sun, isStar: true, isLocked: true))
+            bodies.append(OrbitBody(name: "Star", position: .zero, velocity: .zero, mass: starMass, radius: 13, color: .sun, isStar: true, isLocked: true))
             let palette = [BodyColor(r: 0.75, g: 0.70, b: 0.62), BodyColor(r: 0.60, g: 0.75, b: 0.90), BodyColor(r: 0.90, g: 0.70, b: 0.55), BodyColor(r: 0.70, g: 0.85, b: 0.70)]
             for k in 0..<24 {
                 let ring = k % 3
@@ -531,7 +531,7 @@ final class OrbitEngine: ObservableObject {
                 let v = (G * starMass / d).squareRoot() * Double.random(in: 0.97...1.03, using: &rng)
                 let pos = Vec2(x: cos(angle) * d, y: sin(angle) * d)
                 let vel = Vec2(x: -sin(angle) * v, y: cos(angle) * v)
-                bodies.append(Body(name: "rock\(k)", position: pos, velocity: vel, mass: Double.random(in: 0.3...1.2, using: &rng), radius: Double.random(in: 3.0...4.5, using: &rng), color: palette[k % palette.count]))
+                bodies.append(OrbitBody(name: "rock\(k)", position: pos, velocity: vel, mass: Double.random(in: 0.3...1.2, using: &rng), radius: Double.random(in: 3.0...4.5, using: &rng), color: palette[k % palette.count]))
             }
             mergersEnabled = true
         }

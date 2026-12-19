@@ -193,7 +193,7 @@ struct OrbitCanvasView: View {
         }
     }
 
-    private func drawTrail(_ context: inout GraphicsContext, _ b: Body, size: CGSize) {
+    private func drawTrail(_ context: inout GraphicsContext, _ b: OrbitBody, size: CGSize) {
         let pts = b.trail
         guard pts.count > 1 else { return }
         let n = pts.count
@@ -212,7 +212,7 @@ struct OrbitCanvasView: View {
         }
     }
 
-    private func drawBody(_ context: inout GraphicsContext, _ b: Body, size: CGSize, scale s: Double) {
+    private func drawBody(_ context: inout GraphicsContext, _ b: OrbitBody, size: CGSize, scale s: Double) {
         let c = toScreen(b.position, size)
         let r = max(CGFloat(b.radius * s), b.isStar ? 4 : 2)
         let col = b.color.color
@@ -245,7 +245,7 @@ struct OrbitCanvasView: View {
         }
     }
 
-    private func drawVectors(_ context: inout GraphicsContext, _ b: Body, size: CGSize, scale s: Double) {
+    private func drawVectors(_ context: inout GraphicsContext, _ b: OrbitBody, size: CGSize, scale s: Double) {
         let c = toScreen(b.position, size)
         // Velocity: screen length proportional to speed relative to view.
         let vScale = engine.viewSpan < 10 ? 0.6 : 1.2
