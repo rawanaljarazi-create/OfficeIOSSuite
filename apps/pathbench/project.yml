@@ -1,0 +1,19 @@
+name: PathBench
+options:
+  bundleIdPrefix: com.office
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  PathBench:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.office.pathbench
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.9"

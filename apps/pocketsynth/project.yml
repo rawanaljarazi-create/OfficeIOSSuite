@@ -1,0 +1,20 @@
+name: PocketSynth
+options:
+  bundleIdPrefix: com.office
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  PocketSynth:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.office.pocketsynth
+        SWIFT_VERSION: "5.9"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
+        INFOPLIST_KEY_UILaunchScreen_Generation: true
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        CODE_SIGNING_ALLOWED: "NO"

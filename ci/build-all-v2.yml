@@ -1,0 +1,81 @@
+name: Build all iOS IPAs (v2.0.0)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dir: machlab, project: MachLab, scheme: MachLab, product: MachLab, ipa: MachLab.ipa }
+          - { dir: waveforge, project: WaveForge, scheme: WaveForge, product: WaveForge, ipa: WaveForge.ipa }
+          - { dir: signalforge, project: SignalForge, scheme: SignalForge, product: SignalForge, ipa: SignalForge.ipa }
+          - { dir: metalforge, project: MetalForge, scheme: MetalForge, product: MetalForge, ipa: MetalForge.ipa }
+          - { dir: metalforge-studio, project: MetalForge, scheme: MetalForge, product: MetalForge, ipa: MetalForgeStudio.ipa }
+          - { dir: riscvbench, project: RiscVBench, scheme: RiscVBench, product: RiscVBench, ipa: RiscVBench.ipa }
+          - { dir: circuitbench, project: CircuitBench, scheme: CircuitBench, product: CircuitBench, ipa: CircuitBench.ipa }
+          - { dir: orbitlab, project: OrbitLab, scheme: OrbitLab, product: OrbitLab, ipa: OrbitLab.ipa }
+          - { dir: pocketsynth, project: PocketSynth, scheme: PocketSynth, product: PocketSynth, ipa: PocketSynth.ipa }
+          - { dir: raytrace2d, project: RayTrace2D, scheme: RayTrace2D, product: RayTrace2D, ipa: RayTrace2D.ipa }
+          - { dir: pathbench, project: PathBench, scheme: PathBench, product: PathBench, ipa: PathBench.ipa }
+          - { dir: pockettracker, project: PocketTracker, scheme: PocketTracker, product: PocketTracker, ipa: PocketTracker.ipa }
+          - { dir: fluidflow, project: FluidFlow, scheme: FluidFlow, product: FluidFlow, ipa: FluidFlow.ipa }
+          - { dir: hexasynth, project: HexaSynth, scheme: HexaSynth, product: HexaSynth, ipa: HexaSynth.ipa }
+          - { dir: fluidlab, project: FluidLab, scheme: FluidLab, product: FluidLab, ipa: FluidLab.ipa }
+          - { dir: morpholab, project: MorphoLab, scheme: MorphoLab, product: MorphoLab, ipa: MorphoLab.ipa }
+          - { dir: pixeltracker, project: PixelTracker, scheme: PixelTracker, product: PixelTracker, ipa: PixelTracker.ipa }
+          - { dir: raycast3d, project: RayCast3D, scheme: RayCast3D, product: RayCast3D, ipa: RayCast3D.ipa }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Generate project
+        run: cd apps/${{ matrix.dir }} && xcodegen generate
+      - name: Build
+        working-directory: apps/${{ matrix.dir }}
+        run: |
+          xcodebuild -project "${{ matrix.project }}.xcodeproj" -scheme "${{ matrix.scheme }}" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -derivedDataPath build build
+      - name: Package IPA
+        working-directory: apps/${{ matrix.dir }}
+        run: |
+          mkdir -p Payload
+          cp -R "build/Build/Products/Release-iphoneos/${{ matrix.product }}.app" Payload/
+          zip -qry "${{ matrix.ipa }}" Payload
+          file "Payload/${{ matrix.product }}.app/${{ matrix.product }}"
+          file "Payload/${{ matrix.product }}.app/${{ matrix.product }}" | grep -q "Mach-O 64-bit executable arm64"
+          ls -la "${{ matrix.ipa }}"
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.ipa }}
+          path: apps/${{ matrix.dir }}/${{ matrix.ipa }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: ipas
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la ipas
+          test -n "$(ls ipas/*.ipa 2>/dev/null)"
+          if gh release view v2.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload v2.0.0 ipas/*.ipa --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create v2.0.0 ipas/*.ipa --title "Office iOS Suite v2.0.0" --notes "Unsigned arm64 IPAs for sideloading, 18 apps: MachLab, WaveForge, SignalForge, MetalForge, MetalForgeStudio, RiscVBench, CircuitBench, OrbitLab, PocketSynth, RayTrace2D, PathBench, PocketTracker, FluidFlow, HexaSynth, FluidLab, MorphoLab, PixelTracker, RayCast3D." --repo "$GITHUB_REPOSITORY"
+          fi

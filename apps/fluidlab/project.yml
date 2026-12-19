@@ -1,0 +1,20 @@
+name: FluidLab
+options:
+  bundleIdPrefix: com.office.fluidlab
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  FluidLab:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.office.fluidlab
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        SWIFT_VERSION: "5.9"
+        CODE_SIGNING_ALLOWED: NO
